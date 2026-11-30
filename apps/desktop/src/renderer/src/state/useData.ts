@@ -124,7 +124,11 @@ export function useAgentCatalogs(): Loadable<AgentCatalogs> {
 	return useLoadable(() => api.listAgentCatalogs(), [api]);
 }
 
-/** Read once per window: whoever `gh` is signed in as does not change while the app runs. */
+/**
+ * Read whenever the items page mounts, which a switch between pull requests and issues does. That
+ * costs nothing, as the main process keeps the login once it has it, and it is also how a lookup
+ * that failed, offline say, gets another go.
+ */
 export function useViewerLogin(): string | null {
 	const api = useApi();
 	return useLoadable(() => api.getViewerLogin(), [api]).value ?? null;

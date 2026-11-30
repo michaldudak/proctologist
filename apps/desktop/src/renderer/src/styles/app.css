@@ -404,7 +404,10 @@ body.resizing {
 	font-size: 0.75rem;
 }
 
-/* An author list is as long as the contributor base, so the menu scrolls rather than overflows. */
+/*
+ * The judged facets are short, but the repository list is as long as the user's watch list, so the
+ * menu scrolls rather than overflows. Authors and labels have their own scrolling list.
+ */
 .facet-menu-content {
 	max-height: min(24rem, 70vh);
 	overflow-y: auto;

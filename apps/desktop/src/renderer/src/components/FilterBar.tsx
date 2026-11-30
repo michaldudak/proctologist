@@ -296,7 +296,8 @@ function SearchableMenu({
 								<Select.Input aria-label={placeholder} placeholder={placeholder} />
 							</div>
 							<Select.Empty className="searchable-menu-empty">{empty}</Select.Empty>
-							<Select.List className="searchable-menu-list">
+							{/* Base UI names the list after a Select.Label, and these menus have none. */}
+							<Select.List className="searchable-menu-list" aria-label={facetLabel(facet)}>
 								{values.map((value) => {
 									const count = counts.get(value) ?? 0;
 									return (

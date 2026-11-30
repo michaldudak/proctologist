@@ -99,72 +99,82 @@ export function FilterBar({
 					aria-label="Search titles, authors, labels, summaries and notes"
 				/>
 			</div>
-			{facetsFor(kind, allRepositories).map((facet) =>
-				facet === "author" ? (
-					<SearchableMenu
-						key={facet}
-						facet="author"
-						rows={rows}
-						filters={filters}
-						onChange={onChange}
-						pinned={viewer}
-						placeholder="Search authors"
-						empty="Nobody matches"
-					/>
-				) : facet === "label" ? (
-					<SearchableMenu
-						key={facet}
-						facet="label"
-						rows={rows}
-						filters={filters}
-						onChange={onChange}
-						pinned={null}
-						placeholder="Search labels"
-						empty="No label matches"
-					/>
-				) : (
-					<FacetMenu key={facet} facet={facet} rows={rows} filters={filters} onChange={onChange} />
-				),
-			)}
-			<DropdownMenu>
-				<MenuTrigger name="Show" picked={showing} />
-				<DropdownMenu.Content align="start" className="filter-menu-content">
-					<DropdownMenu.Group>
-						<DropdownMenu.Label>Only</DropdownMenu.Label>
-						{flagsFor(kind).map((flag) => (
+			{/* The menus scroll as one row when the window is too narrow for them, so the count, Clear
+			    and the columns menu stay in reach at the far end. */}
+			<div className="filter-menus">
+				{facetsFor(kind, allRepositories).map((facet) =>
+					facet === "author" ? (
+						<SearchableMenu
+							key={facet}
+							facet="author"
+							rows={rows}
+							filters={filters}
+							onChange={onChange}
+							pinned={viewer}
+							placeholder="Search authors"
+							empty="Nobody matches"
+						/>
+					) : facet === "label" ? (
+						<SearchableMenu
+							key={facet}
+							facet="label"
+							rows={rows}
+							filters={filters}
+							onChange={onChange}
+							pinned={null}
+							placeholder="Search labels"
+							empty="No label matches"
+						/>
+					) : (
+						<FacetMenu
+							key={facet}
+							facet={facet}
+							rows={rows}
+							filters={filters}
+							onChange={onChange}
+						/>
+					),
+				)}
+				<DropdownMenu>
+					<MenuTrigger name="Show" picked={showing} />
+					<DropdownMenu.Content align="start" className="filter-menu-content">
+						<DropdownMenu.Group>
+							<DropdownMenu.Label>Only</DropdownMenu.Label>
+							{flagsFor(kind).map((flag) => (
+								<DropdownMenu.CheckboxItem
+									key={flag}
+									checked={filters.flags.includes(flag)}
+									onCheckedChange={() => onChange(toggleFlag(filters, flag))}
+									disabled={flags.get(flag) === 0 && !filters.flags.includes(flag)}
+								>
+									<Option label={flagLabel(flag)} count={flags.get(flag)} />
+								</DropdownMenu.CheckboxItem>
+							))}
+						</DropdownMenu.Group>
+						<DropdownMenu.Separator />
+						{/* Its own section because these widen the list, where everything else narrows it. */}
+						<DropdownMenu.Group>
+							<DropdownMenu.Label>Also show</DropdownMenu.Label>
 							<DropdownMenu.CheckboxItem
-								key={flag}
-								checked={filters.flags.includes(flag)}
-								onCheckedChange={() => onChange(toggleFlag(filters, flag))}
-								disabled={flags.get(flag) === 0 && !filters.flags.includes(flag)}
+								checked={filters.includeSnoozed}
+								onCheckedChange={() =>
+									onChange({ ...filters, includeSnoozed: !filters.includeSnoozed })
+								}
 							>
-								<Option label={flagLabel(flag)} count={flags.get(flag)} />
+								Snoozed
 							</DropdownMenu.CheckboxItem>
-						))}
-					</DropdownMenu.Group>
-					<DropdownMenu.Separator />
-					{/* Its own section because these widen the list, where everything else narrows it. */}
-					<DropdownMenu.Group>
-						<DropdownMenu.Label>Also show</DropdownMenu.Label>
-						<DropdownMenu.CheckboxItem
-							checked={filters.includeSnoozed}
-							onCheckedChange={() =>
-								onChange({ ...filters, includeSnoozed: !filters.includeSnoozed })
-							}
-						>
-							Snoozed
-						</DropdownMenu.CheckboxItem>
-						<DropdownMenu.CheckboxItem
-							checked={filters.includeClosed}
-							onCheckedChange={() =>
-								onChange({ ...filters, includeClosed: !filters.includeClosed })
-							}
-						>
-							Closed
-						</DropdownMenu.CheckboxItem>
-					</DropdownMenu.Group>
-				</DropdownMenu.Content>
-			</DropdownMenu>
+							<DropdownMenu.CheckboxItem
+								checked={filters.includeClosed}
+								onCheckedChange={() =>
+									onChange({ ...filters, includeClosed: !filters.includeClosed })
+								}
+							>
+								Closed
+							</DropdownMenu.CheckboxItem>
+						</DropdownMenu.Group>
+					</DropdownMenu.Content>
+				</DropdownMenu>
+			</div>
 			<span className="header-spacer" />
 			<span className="header-meta">
 				{shown} of {rows.length}

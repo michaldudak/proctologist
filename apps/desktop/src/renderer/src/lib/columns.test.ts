@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { columnsFor, DEFAULT_COLUMNS, toggleColumn, visibleColumns } from "./columns.js";
+import {
+	columnsFor,
+	DEFAULT_COLUMNS,
+	roomFor,
+	toggleColumn,
+	visibleColumns,
+	withoutYielding,
+} from "./columns.js";
 
 /** The usual case: pull requests, one repository. */
 const pulls = { compact: false, kind: "pull_request" as const, allRepositories: false };
@@ -45,6 +52,31 @@ describe("visibleColumns", () => {
 		);
 		expect(keys).not.toContain("author");
 		expect(keys).toContain("nextAction");
+	});
+});
+
+describe("withoutYielding", () => {
+	it("drops the counts and the ages and keeps what identifies and triages a row", () => {
+		const issues = visibleColumns(DEFAULT_COLUMNS, { ...pulls, kind: "issue", compact: true });
+		expect(withoutYielding(issues).map((column) => column.key)).toEqual([
+			"number",
+			"title",
+			"nextAction",
+			"priority",
+			"effort",
+		]);
+	});
+});
+
+describe("roomFor", () => {
+	it("adds the title's room to the checkbox column and every fixed width", () => {
+		// 2.25 for the checkbox, 4 for the number, 3.5 for the age, and 24 left to the title.
+		expect(roomFor(visibleColumns(["age"], pulls))).toBe(33.75);
+	});
+
+	it("asks for less once the yielding columns are gone", () => {
+		const columns = visibleColumns(DEFAULT_COLUMNS, pulls);
+		expect(roomFor(withoutYielding(columns))).toBe(roomFor(columns) - 8);
 	});
 });
 

@@ -8,6 +8,11 @@ export interface Column {
 	align?: "right" | "center";
 	/** Dropped when the side panel is open, which shows the same thing in more detail. */
 	secondary?: boolean;
+	/**
+	 * Gives its place to the title while the side panel is open, unless the table is wide enough
+	 * for both. The numbers are worth a glance but identify nothing; the title is the row.
+	 */
+	yields?: boolean;
 	/** Always shown: the table would not identify its rows without it. */
 	fixed?: boolean;
 	/** Left out until the user asks for it. */
@@ -37,11 +42,31 @@ export const COLUMNS: readonly Column[] = [
 	// time, so it stays available for the curious rather than taking a column from everyone.
 	{ key: "status", label: "Status", width: "9.5rem", secondary: true, hiddenByDefault: true },
 	{ key: "effort", label: "Effort", width: "4.5rem", align: "center" },
-	{ key: "votes", label: "Votes", width: "6rem", align: "right", kinds: ["issue"] },
-	{ key: "comments", label: "Replies", width: "4.5rem", align: "right", kinds: ["issue"] },
-	{ key: "age", label: "Age", width: "3.5rem", align: "right" },
-	{ key: "lastActivity", label: "Activity", width: "4.5rem", align: "right" },
+	{
+		key: "votes",
+		label: "Votes",
+		width: "6rem",
+		align: "right",
+		kinds: ["issue"],
+		yields: true,
+	},
+	{
+		key: "comments",
+		label: "Replies",
+		width: "4.5rem",
+		align: "right",
+		kinds: ["issue"],
+		yields: true,
+	},
+	{ key: "age", label: "Age", width: "3.5rem", align: "right", yields: true },
+	{ key: "lastActivity", label: "Activity", width: "4.5rem", align: "right", yields: true },
 ];
+
+/** The checkbox column, which is the table's own and not one of the above. */
+export const CHECK_COLUMN_WIDTH = "2.25rem";
+
+/** What the title has to be left with, in rem, before the yielding columns are drawn beside it. */
+const TITLE_ROOM = 24;
 
 /** Every column not hidden by default, until the user says otherwise. */
 export const DEFAULT_COLUMNS: readonly ColumnKey[] = COLUMNS.filter(
@@ -79,6 +104,23 @@ export function visibleColumns(
 			!(options.compact && column.secondary)
 		);
 	});
+}
+
+/**
+ * How wide the table has to be, in rem, to draw these columns and still leave the title its room.
+ * Every width but the title's is a fixed number of rem, so this is a sum and not a measurement.
+ */
+export function roomFor(columns: readonly Column[]): number {
+	const taken = columns.reduce(
+		(sum, column) => sum + (column.width === "auto" ? 0 : Number.parseFloat(column.width)),
+		Number.parseFloat(CHECK_COLUMN_WIDTH),
+	);
+	return taken + TITLE_ROOM;
+}
+
+/** The same columns less the ones that give way to the title. */
+export function withoutYielding(columns: readonly Column[]): Column[] {
+	return columns.filter((column) => column.yields !== true);
 }
 
 /** The columns the columns menu offers, which is the kind's own set. */

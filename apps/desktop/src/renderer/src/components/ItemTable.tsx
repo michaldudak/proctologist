@@ -3,9 +3,18 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { isIssue } from "@proctologist/core/browser";
 import { Virtualizer } from "base-ui-virtualizer/virtualizer";
 import type { ItemRow } from "../../../shared/ipc.js";
-import { visibleColumns, type Column, type ColumnKey, type ColumnKinds } from "../lib/columns.js";
+import {
+	CHECK_COLUMN_WIDTH,
+	roomFor,
+	visibleColumns,
+	withoutYielding,
+	type Column,
+	type ColumnKey,
+	type ColumnKinds,
+} from "../lib/columns.js";
 import { shortDuration, votesLabel } from "../lib/format.js";
 import { parseTitle, plainTitle } from "../lib/titleMarkdown.js";
+import { useFits } from "../state/useFits.js";
 import { useNow } from "../state/useNow.js";
 import { usePaintChecked } from "../state/usePaintChecked.js";
 import { itemKey, type ItemListStore } from "../state/ItemListStore.js";
@@ -80,9 +89,19 @@ export function ItemTable({
 	const checkedVisible = store.useState("checkedVisible");
 	const allChecked = keys.length > 0 && checkedVisible.length === keys.length;
 	const someChecked = checkedVisible.length > 0;
-	const columns = useMemo(
+	const wanted = useMemo(
 		() => visibleColumns(chosen, { compact, kind, allRepositories }),
 		[chosen, compact, kind, allRepositories],
+	);
+	/*
+	 * Beside the open panel the title is what gets squeezed, being the only column that flexes, so
+	 * the counts and the ages give way to it. They come back once the table is wide enough to leave
+	 * the title its room anyway: a wide window, or a panel dragged narrow.
+	 */
+	const roomy = useFits(scroller, roomFor(wanted));
+	const columns = useMemo(
+		() => (compact && !roomy ? withoutYielding(wanted) : wanted),
+		[wanted, compact, roomy],
 	);
 
 	/*
@@ -153,7 +172,7 @@ export function ItemTable({
 		<div className="table-scroll" ref={scroller} onKeyDown={onKeyDown} tabIndex={-1}>
 			<table className="table">
 				<colgroup>
-					<col style={{ width: "2.25rem" }} />
+					<col style={{ width: CHECK_COLUMN_WIDTH }} />
 					{columns.map((column) => (
 						<col key={column.key} style={{ width: column.width }} />
 					))}

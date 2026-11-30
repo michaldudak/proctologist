@@ -37,12 +37,6 @@
 
 	/* Kumo has no yellow badge, and a note wants one: warning's orange would read as a complaint. */
 	--app-marker-yellow: oklch(62% 0.14 85);
-
-	/* placeholders (will be replaced in runtime) */
-	--app-panel-width: 0px;
-	--app-header-height: 0px;
-	--app-header-inset: 0px;
-	--transform-origin: 0 0;
 }
 
 /* Lighter against the dark base, and more saturated with it, or the hues wash into one another. */

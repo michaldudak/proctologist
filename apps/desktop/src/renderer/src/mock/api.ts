@@ -84,7 +84,7 @@ const ROWS: ItemRow[] = [
 	}),
 	row({
 		number: 3063,
-		title: "[accordion] Add data-hidden to collapsible panels",
+		title: "[accordion] Add `data-hidden` to **collapsible** panels, *not* tabs",
 		hasAnalysis: true,
 		verdict: verdict({
 			nextAction: "nudge_author",

@@ -42,6 +42,7 @@ import { AuthorMark } from "./AuthorMark.js";
 import { EffortBadge } from "./EffortBadge.js";
 import type { GlyphTone } from "./Glyph.js";
 import { Markers } from "./Markers.js";
+import { TitleText } from "./TitleText.js";
 import { NEXT_ACTION_ICONS } from "./NextAction.js";
 import { NoteEditor } from "./NoteEditor.js";
 import { PanelActions, PanelJobStatus, type PanelActionHandlers } from "./PanelActions.js";
@@ -147,7 +148,9 @@ export function SidePanel({
 					/>
 					<Tool icon={XIcon} label="Close the panel" disabled={false} onClick={onClose} />
 				</div>
-				<h2 className="panel-title">{item.title}</h2>
+				<h2 className="panel-title">
+					<TitleText title={item.title} />
+				</h2>
 			</div>
 
 			{/*

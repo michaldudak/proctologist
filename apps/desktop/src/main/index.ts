@@ -117,8 +117,6 @@ async function main(): Promise<void> {
 	const started = core;
 
 	// A previous run may have been killed with jobs and worktrees still in flight.
-	window = createMainWindow({ ephemeral: workspace !== undefined });
-
 	started.jobs.recoverInterrupted();
 	for (const entry of started.config.repositories) {
 		if (entry.clone) {
@@ -132,6 +130,7 @@ async function main(): Promise<void> {
 
 	const handlers = createHandlers(started, {
 		openExternal: (url) => shell.openExternal(url),
+		openPath: (file) => shell.openPath(file),
 		writeClipboard: (text) => clipboard.writeText(text),
 		chooseFolder: async () => {
 			const result = await dialog.showOpenDialog({
@@ -163,6 +162,10 @@ async function main(): Promise<void> {
 	});
 	registerIpc(handlers);
 
+	// Only now: the page asks for its data the moment it loads, and a call that arrives before its
+	// handler is registered fails rather than waits. A packaged build loads fast enough to win.
+	window = createMainWindow({ ephemeral: workspace !== undefined });
+
 	const scheduler = createScheduler({
 		config: () => started.config,
 		lastRefreshAt: () =>
@@ -188,6 +191,9 @@ async function main(): Promise<void> {
 	});
 	scheduler.start();
 	powerMonitor.on("resume", () => scheduler.wake());
+
+	started.errors.onAdd((entry) => send("error-logged", entry));
+	started.errors.onClear(() => send("errors-cleared", null));
 
 	started.jobs.onChange((job) => {
 		send("job-changed", job);

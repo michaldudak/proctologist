@@ -5,9 +5,8 @@ import { Virtualizer } from "base-ui-virtualizer/virtualizer";
 import type { ItemRow } from "../../../shared/ipc.js";
 import {
 	CHECK_COLUMN_WIDTH,
-	roomFor,
+	fittings,
 	visibleColumns,
-	withoutYielding,
 	type Column,
 	type ColumnKey,
 	type ColumnKinds,
@@ -95,14 +94,14 @@ export function ItemTable({
 	);
 	/*
 	 * Beside the open panel the title is what gets squeezed, being the only column that flexes, so
-	 * the counts and the ages give way to it. They come back once the table is wide enough to leave
-	 * the title its room anyway: a wide window, or a panel dragged narrow.
+	 * the other columns give way to it: the counts and the ages first, the triage columns once the
+	 * table is really narrow. They come back as soon as the table is wide enough to leave the title
+	 * its room anyway: a wide window, or a panel dragged narrow.
 	 */
-	const roomy = useFits(scroller, roomFor(wanted));
-	const columns = useMemo(
-		() => (compact && !roomy ? withoutYielding(wanted) : wanted),
-		[wanted, compact, roomy],
-	);
+	const [full, lean, bare] = useMemo(() => fittings(wanted), [wanted]);
+	const fitsFull = useFits(scroller, full.room);
+	const fitsLean = useFits(scroller, lean.room);
+	const columns = !compact || fitsFull ? wanted : fitsLean ? lean.columns : bare.columns;
 
 	/*
 	 * Sorting or filtering makes a different list, and the scroll offset means nothing in it: a

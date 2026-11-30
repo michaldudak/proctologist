@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	columnsFor,
-	DEFAULT_COLUMNS,
-	roomFor,
-	toggleColumn,
-	visibleColumns,
-	withoutYielding,
-} from "./columns.js";
+import { columnsFor, DEFAULT_COLUMNS, fittings, toggleColumn, visibleColumns } from "./columns.js";
 
 /** The usual case: pull requests, one repository. */
 const pulls = { compact: false, kind: "pull_request" as const, allRepositories: false };
@@ -55,28 +48,35 @@ describe("visibleColumns", () => {
 	});
 });
 
-describe("withoutYielding", () => {
-	it("drops the counts and the ages and keeps what identifies and triages a row", () => {
-		const issues = visibleColumns(DEFAULT_COLUMNS, { ...pulls, kind: "issue", compact: true });
-		expect(withoutYielding(issues).map((column) => column.key)).toEqual([
-			"number",
-			"title",
-			"nextAction",
-			"priority",
-			"effort",
-		]);
-	});
-});
+const keys = (columns: readonly { key: string }[]): string[] => columns.map((c) => c.key);
 
-describe("roomFor", () => {
-	it("adds the title's room to the checkbox column and every fixed width", () => {
-		// 2.25 for the checkbox, 4 for the number, 3.5 for the age, and 24 left to the title.
-		expect(roomFor(visibleColumns(["age"], pulls))).toBe(33.75);
+describe("fittings", () => {
+	const issues = visibleColumns(DEFAULT_COLUMNS, { ...pulls, kind: "issue", compact: true });
+	const [full, lean, bare] = fittings(issues);
+
+	it("starts from every column", () => {
+		expect(full.columns).toEqual(issues);
 	});
 
-	it("asks for less once the yielding columns are gone", () => {
-		const columns = visibleColumns(DEFAULT_COLUMNS, pulls);
-		expect(roomFor(withoutYielding(columns))).toBe(roomFor(columns) - 8);
+	it("drops the counts and the ages first and keeps what triages a row", () => {
+		expect(keys(lean.columns)).toEqual(["number", "title", "nextAction", "priority", "effort"]);
+	});
+
+	it("comes down to what identifies a row", () => {
+		expect(keys(bare.columns)).toEqual(["number", "title"]);
+	});
+
+	it("asks for the fixed widths and the title's room on top", () => {
+		// 2.25 for the checkbox, 4 for the number, 18.5 for the triage columns, 18.5 for the counts
+		// and the ages, and 24 left to the title.
+		expect(full.room).toBe(67.25);
+		// The same less the counts and the ages, with the title let down to 16.
+		expect(lean.room).toBe(40.75);
+	});
+
+	it("asks for less at every step, so a narrowing table only ever loses columns", () => {
+		expect(full.room).toBeGreaterThan(lean.room);
+		expect(lean.room).toBeGreaterThan(bare.room);
 	});
 });
 

@@ -149,6 +149,15 @@ body.resizing {
 	-webkit-app-region: no-drag;
 }
 
+/*
+ * A drag region belongs to the window, not the page: a press on it never arrives as a pointer
+ * event, so an open menu never hears the click outside that should dismiss it. While a menu or a
+ * list is open the bar is ordinary page again, and the first press closes it instead of dragging.
+ */
+:root:has([role="menu"], [role="listbox"]) .header {
+	-webkit-app-region: no-drag;
+}
+
 .header-title {
 	font-weight: 600;
 	color: var(--text-color-kumo-strong);

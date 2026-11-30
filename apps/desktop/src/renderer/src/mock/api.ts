@@ -84,7 +84,7 @@ const ROWS: ItemRow[] = [
 	}),
 	row({
 		number: 3063,
-		title: "[accordion] Add data-hidden to collapsible panels",
+		title: "[accordion] Add `data-hidden` to **collapsible** panels, *not* tabs",
 		hasAnalysis: true,
 		verdict: verdict({
 			nextAction: "nudge_author",
@@ -154,7 +154,7 @@ const ROWS: ItemRow[] = [
 	}),
 	row({
 		number: 4820,
-		title: "[experiments] Shared benchmark harness",
+		title: ":test_tube: [experiments] ~~Local~~ Shared benchmark harness",
 		verdict: verdict({
 			nextAction: "close",
 			effort: "XS",

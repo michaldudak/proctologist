@@ -2,6 +2,7 @@ import { Dialog } from "@cloudflare/kumo";
 import { CopyIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Markdown } from "./Markdown.js";
+import { TitleText } from "./TitleText.js";
 import { Tool } from "./Tool.js";
 
 interface ReaderDialogProps {
@@ -135,7 +136,9 @@ export function ReaderDialog({
 					<header className="reader-pane-header">
 						<div className="reader-pane-heading">
 							<span className="cell-number">#{item.number}</span>
-							<h2 className="settings-heading">{item.title}</h2>
+							<h2 className="settings-heading">
+								<TitleText title={item.title} />
+							</h2>
 						</div>
 						<div className="reader-pane-meta">{meta}</div>
 						<div className="panel-tools reader-pane-tools">

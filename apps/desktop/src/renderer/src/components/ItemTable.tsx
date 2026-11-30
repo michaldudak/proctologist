@@ -5,11 +5,13 @@ import { Virtualizer } from "base-ui-virtualizer/virtualizer";
 import type { ItemRow } from "../../../shared/ipc.js";
 import { visibleColumns, type Column, type ColumnKey, type ColumnKinds } from "../lib/columns.js";
 import { shortDuration, votesLabel } from "../lib/format.js";
+import { parseTitle, plainTitle } from "../lib/titleMarkdown.js";
 import { useNow } from "../state/useNow.js";
 import { itemKey, type ItemListStore } from "../state/ItemListStore.js";
 import { EffortBadge } from "./EffortBadge.js";
 import { AuthorMark } from "./AuthorMark.js";
 import { Markers } from "./Markers.js";
+import { TitleText } from "./TitleText.js";
 import { Tooltip } from "./Tooltip.js";
 import { NextAction } from "./NextAction.js";
 import { AreaGlyph, PriorityGlyph, RelevanceGlyph, StatusText } from "./VerdictGlyphs.js";
@@ -381,9 +383,11 @@ function Cell({ column, row, onOpen }: CellProps): React.JSX.Element {
 		case "title": {
 			return (
 				<td>
-					<span className="cell-title" title={row.item.title}>
+					<span className="cell-title" title={plainTitle(parseTitle(row.item.title))}>
 						<Markers row={row} />
-						<span className="cell-title-text">{row.item.title}</span>
+						<span className="cell-title-text">
+							<TitleText title={row.item.title} />
+						</span>
 					</span>
 				</td>
 			);

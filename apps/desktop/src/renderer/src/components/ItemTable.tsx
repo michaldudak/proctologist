@@ -6,6 +6,7 @@ import type { ItemRow } from "../../../shared/ipc.js";
 import { visibleColumns, type Column, type ColumnKey, type ColumnKinds } from "../lib/columns.js";
 import { shortDuration, votesLabel } from "../lib/format.js";
 import { useNow } from "../state/useNow.js";
+import { usePaintChecked } from "../state/usePaintChecked.js";
 import { itemKey, type ItemListStore } from "../state/ItemListStore.js";
 import { EffortBadge } from "./EffortBadge.js";
 import { AuthorMark } from "./AuthorMark.js";
@@ -99,6 +100,7 @@ export function ItemTable({
 	// Stable, so a row need not redraw because the app did. Both read the store at the moment of
 	// the event rather than subscribing to it.
 	const open = useStableCallback(onOpen);
+	const paint = usePaintChecked(store, scroller);
 	const onKeyDown = useStableCallback((event: React.KeyboardEvent): void => {
 		// The handler sits above the rows and hears the header too, whose sort buttons want their
 		// own Enter. Only a key pressed on a row, or on the container itself, drives the cursor.
@@ -213,6 +215,7 @@ export function ItemTable({
 							rowProps={rowProps}
 							columns={columns}
 							onOpen={open}
+							onPaint={paint}
 						/>
 					)}
 				</Virtualizer>
@@ -226,6 +229,8 @@ interface RowProps {
 	itemKey: string;
 	columns: Column[];
 	onOpen: (row: ItemRow) => void;
+	/** A press on the checkbox cell, which ticks the row and starts painting from it. */
+	onPaint: (event: React.PointerEvent, key: string) => void;
 	/** What the virtualizer needs on the row it asked for: its index and its measurement hooks. */
 	rowProps: Virtualizer.ItemProps;
 }
@@ -235,6 +240,7 @@ const Row = memo(function Row({
 	itemKey: key,
 	columns,
 	onOpen,
+	onPaint,
 	rowProps,
 }: RowProps): React.JSX.Element | null {
 	const row = store.useState("row", key);
@@ -302,29 +308,28 @@ const Row = memo(function Row({
 			}}
 			onDoubleClick={() => onOpen(row)}
 		>
-			<td className="table-check">
+			<td
+				className="table-check"
+				// The whole cell is the target, so a drag down the column never falls between two
+				// boxes. The press does the ticking, and a drag from it paints the rows it crosses.
+				onPointerDown={(event) => onPaint(event, key)}
+				// Refused so that the drag selects no text, and a shift-press extends no selection.
+				onMouseDown={(event) => {
+					event.preventDefault();
+				}}
+				// The row is the click target; ticking must not move the cursor onto it as well.
+				onClick={(event) => {
+					event.stopPropagation();
+				}}
+			>
 				<input
 					type="checkbox"
 					checked={isChecked}
 					aria-label={`Pick out #${String(row.item.number)}`}
-					onMouseDown={(event) => {
-						if (event.shiftKey) {
-							event.preventDefault();
-						}
-					}}
-					onClick={(event) => {
-						event.stopPropagation();
-					}}
 					onChange={(event) => {
-						// One path for both. Refusing the click's default and doing the range there
-						// did not stop React firing this from the same click, so the range set the
-						// endpoint and this flipped it back. The click that raised the change carries
-						// the modifier.
-						const shift = "shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true;
-						const anchor = store.state.lastToggled;
-						if (shift && anchor !== null && anchor !== key) {
-							store.setRangeChecked(anchor, key, !isChecked);
-						} else {
+						// A pointer's click was answered on the press, and React puts the box back to
+						// what the store says. What is left is the keyboard, whose click has no detail.
+						if ("detail" in event.nativeEvent && event.nativeEvent.detail === 0) {
 							store.toggleChecked(key);
 						}
 					}}

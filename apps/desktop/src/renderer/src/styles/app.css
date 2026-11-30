@@ -2449,6 +2449,15 @@ body.resizing {
 	vertical-align: middle;
 }
 
+/*
+ * The body's cells take the press and the paint drag over their whole box, so a touch that starts
+ * on one paints instead of scrolling. The list still scrolls from the rest of the row.
+ */
+.table td.table-check {
+	cursor: pointer;
+	touch-action: none;
+}
+
 .table-check input {
 	display: block;
 	margin: 0 auto;
@@ -2542,7 +2551,7 @@ body.resizing {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.375rem var(--app-gutter);
-	border-bottom: 1px solid var(--color-kumo-hairline);
+	border-top: 1px solid var(--color-kumo-hairline);
 	background: var(--color-kumo-tint);
 }
 

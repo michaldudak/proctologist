@@ -175,21 +175,6 @@ export function ItemsPage({
 					}
 				}}
 			/>
-			{picked.length > 0 ? (
-				<SelectionBar
-					count={picked.length}
-					kind={kind}
-					onJudge={judgeChecked}
-					onSnooze={(until) => {
-						for (const key of picked) {
-							const ref = parseItemKey(key);
-							run(`Snooze ${named(ref)}`, api.snooze({ ...ref, until }));
-						}
-						list.clearVisibleChecked();
-					}}
-					onClear={() => list.clearVisibleChecked()}
-				/>
-			) : null}
 			{failure ? (
 				<RefreshFailure
 					refresh={failure}
@@ -268,6 +253,25 @@ export function ItemsPage({
 					</>
 				)}
 			</div>
+			{/*
+			 * Under the list rather than over it: a bar arriving above would push every row down
+			 * from under the pointer on the first tick, in the middle of the drag that paints them.
+			 */}
+			{picked.length > 0 ? (
+				<SelectionBar
+					count={picked.length}
+					kind={kind}
+					onJudge={judgeChecked}
+					onSnooze={(until) => {
+						for (const key of picked) {
+							const ref = parseItemKey(key);
+							run(`Snooze ${named(ref)}`, api.snooze({ ...ref, until }));
+						}
+						list.clearVisibleChecked();
+					}}
+					onClear={() => list.clearVisibleChecked()}
+				/>
+			) : null}
 		</div>
 	);
 }

@@ -755,6 +755,14 @@ body.resizing {
 	color: var(--text-color-kumo-strong);
 }
 
+/* The whole of a line that was cut short, in its tooltip: wrapped at a readable measure, not run
+   across the window. */
+.clipped-text-full {
+	display: block;
+	max-width: 28rem;
+	overflow-wrap: anywhere;
+}
+
 /* Code in a title, wherever the title is set: the mono face on a tint, at the size of the line it is in. */
 .title-code {
 	font-family: var(--app-mono);

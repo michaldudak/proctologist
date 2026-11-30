@@ -12,11 +12,11 @@ import {
 	type ColumnKinds,
 } from "../lib/columns.js";
 import { shortDuration, votesLabel } from "../lib/format.js";
-import { parseTitle, plainTitle } from "../lib/titleMarkdown.js";
 import { useFits } from "../state/useFits.js";
 import { useNow } from "../state/useNow.js";
 import { usePaintChecked } from "../state/usePaintChecked.js";
 import { itemKey, type ItemListStore } from "../state/ItemListStore.js";
+import { ClippedText } from "./ClippedText.js";
 import { EffortBadge } from "./EffortBadge.js";
 import { AuthorMark } from "./AuthorMark.js";
 import { Markers } from "./Markers.js";
@@ -406,11 +406,11 @@ function Cell({ column, row, onOpen }: CellProps): React.JSX.Element {
 		case "title": {
 			return (
 				<td>
-					<span className="cell-title" title={plainTitle(parseTitle(row.item.title))}>
+					<span className="cell-title">
 						<Markers row={row} />
-						<span className="cell-title-text">
+						<ClippedText className="cell-title-text" full={<TitleText title={row.item.title} />}>
 							<TitleText title={row.item.title} />
-						</span>
+						</ClippedText>
 					</span>
 				</td>
 			);

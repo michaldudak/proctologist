@@ -171,6 +171,7 @@ body.resizing {
 .header-meta {
 	color: var(--text-color-kumo-subtle);
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 /* The panel's status line: the turning icon sits before the words, on the same baseline. */
@@ -227,10 +228,15 @@ body.resizing {
 	padding: 0.5rem var(--app-gutter);
 }
 
-/* Wide enough for a search term to be read back, rather than for the placeholder to fit. */
+/*
+ * Wide enough for a search term to be read back, rather than for the placeholder to fit. In a narrow
+ * window it gives way first: its shrink outweighs the menus' so far that it takes all the squeeze
+ * until it reaches 10rem, still room to read a term, and only then do the menus start to scroll.
+ */
 .filter-search {
 	position: relative;
-	flex: 0 1 26rem;
+	flex: 0 10000 26rem;
+	min-inline-size: 10rem;
 	margin-right: 0.25rem;
 }
 
@@ -245,6 +251,64 @@ body.resizing {
 
 .filter-search input {
 	padding-left: 1.75rem;
+}
+
+/*
+ * The menus do not all fit beside the search in a narrow window. Rather than run off the end of the
+ * bar and take Clear and the columns menu with them, they scroll sideways as one row, and the edge
+ * that still has menus beyond it fades out, so the row says it goes on. The padding keeps a focus
+ * ring inside the clip, and the margin takes it back so the row sits where it did.
+ */
+@property --filter-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --filter-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@keyframes filter-menus-edges {
+	from {
+		--filter-fade-start: 0px;
+		--filter-fade-end: 1.5rem;
+	}
+	10%,
+	90% {
+		--filter-fade-start: 1.5rem;
+		--filter-fade-end: 1.5rem;
+	}
+	to {
+		--filter-fade-start: 1.5rem;
+		--filter-fade-end: 0px;
+	}
+}
+
+.filter-menus {
+	display: flex;
+	flex: 0 1 auto;
+	gap: 0.375rem;
+	min-inline-size: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+	padding: 0.1875rem;
+	margin: -0.1875rem;
+	animation: filter-menus-edges linear;
+	animation-timeline: scroll(self inline);
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		#000 var(--filter-fade-start),
+		#000 calc(100% - var(--filter-fade-end)),
+		transparent
+	);
+}
+
+.filter-menus > * {
+	flex: none;
 }
 
 .filter-menu {
@@ -335,14 +399,122 @@ body.resizing {
 }
 
 .filter-menu-content [role^="menuitem"],
+.filter-menu-content [role="option"],
 .filter-menu-content [role="presentation"] {
 	font-size: 0.75rem;
 }
 
-/* An author list is as long as the contributor base, so the menu scrolls rather than overflows. */
+/*
+ * The judged facets are short, but the repository list is as long as the user's watch list, so the
+ * menu scrolls rather than overflows. Authors and labels have their own scrolling list.
+ */
 .facet-menu-content {
 	max-height: min(24rem, 70vh);
 	overflow-y: auto;
+}
+
+/*
+ * The searchable menus are Base UI selects with no Kumo part to dress them, so they take the chrome
+ * Kumo gives its dropdown menus from Kumo's tokens: the same surface, ring, shadow and radius. The
+ * entrance comes from `.filter-menu-content`, like every other filter menu.
+ */
+.searchable-menu-positioner {
+	z-index: 50;
+}
+
+.searchable-menu-content {
+	display: flex;
+	flex-direction: column;
+	min-width: 9rem;
+	max-height: min(24rem, var(--available-height));
+	overflow: hidden;
+	border-radius: 0.5rem;
+	background: var(--color-kumo-control);
+	color: var(--text-color-kumo-default);
+	box-shadow:
+		0 0 0 1px var(--color-kumo-line),
+		0 10px 15px -3px rgb(0 0 0 / 0.1),
+		0 4px 6px -4px rgb(0 0 0 / 0.1);
+	outline: none;
+	font-size: 0.75rem;
+}
+
+/*
+ * The search stays put above the list, which scrolls beneath it. The menu's inset is the list's
+ * own padding rather than the popup's, so it scrolls with the items and the scrolling area runs
+ * to the popup's edges, as it does in Kumo's menus, where the popup itself scrolls.
+ */
+.searchable-menu-list {
+	overflow-y: auto;
+	padding: 0.375rem;
+	outline: none;
+}
+
+.searchable-menu-list:empty {
+	padding: 0;
+}
+
+/* Kumo's checkbox items, rebuilt: the tick sits in the gutter, so a pick moves nothing. */
+.searchable-menu-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0.375rem 0.5rem 0.375rem 2rem;
+	border-radius: 0.25rem;
+	cursor: default;
+	user-select: none;
+	outline: none;
+}
+
+.searchable-menu-item[data-highlighted] {
+	background: var(--color-kumo-tint);
+}
+
+.searchable-menu-item[data-disabled] {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.searchable-menu-indicator {
+	position: absolute;
+	left: 0.5rem;
+	display: flex;
+}
+
+/* Inset as far as an item's text would be, list padding included. */
+.searchable-menu-empty:not(:empty) {
+	padding: 0.75rem 0.875rem;
+	color: var(--text-color-kumo-subtle);
+}
+
+.facet-menu-search {
+	border-bottom: 1px solid var(--color-kumo-hairline);
+}
+
+/*
+ * The search is part of the menu, not a form: no box of its own, no focus ring — the caret and
+ * the placeholder are the whole affordance, and the hairline above the list draws the boundary.
+ */
+.facet-menu-search input {
+	width: 100%;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	outline: none;
+	border-radius: 0;
+	padding: 0.375rem 0.625rem;
+	font-size: 0.75rem;
+	margin-bottom: 0;
+}
+
+.facet-menu-search input:focus,
+.facet-menu-search input:focus-visible {
+	box-shadow: none;
+	outline: none;
+}
+
+.menu-you {
+	color: var(--text-color-kumo-subtle);
 }
 
 .menu-option {

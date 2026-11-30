@@ -57,6 +57,27 @@ describe("viewer", () => {
 	it("reads the authenticated login", async () => {
 		expect(await client().viewer()).toEqual({ login: "maintainer" });
 	});
+
+	it("asks again after a failure rather than repeating it", async () => {
+		const dir = await recordingFixtures();
+		await cp(FIXTURES, dir, { recursive: true });
+		await writeFile(path.join(dir, "fail.json"), JSON.stringify({ stderr: "gh: HTTP 502\n" }));
+		const github = client(dir);
+
+		await expect(github.viewer()).rejects.toMatchObject({ kind: "timed_out" });
+		await rm(path.join(dir, "fail.json"));
+		expect(await github.viewer()).toEqual({ login: "maintainer" });
+	});
+
+	it("keeps a login once it has one", async () => {
+		const dir = await recordingFixtures();
+		await cp(FIXTURES, dir, { recursive: true });
+		const github = client(dir);
+
+		expect(await github.viewer()).toEqual({ login: "maintainer" });
+		await writeFile(path.join(dir, "fail.json"), JSON.stringify({ stderr: "gh: HTTP 502\n" }));
+		expect(await github.viewer()).toEqual({ login: "maintainer" });
+	});
 });
 
 describe("defaultBranch", () => {

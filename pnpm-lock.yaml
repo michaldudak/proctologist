@@ -145,6 +145,9 @@ importers:
       '@proctologist/core':
         specifier: workspace:*
         version: link:../../packages/core
+      base-ui-filterable-select:
+        specifier: https://pkg.pr.new/mui/base-ui/@base-ui/react@7191b19
+        version: '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@7191b19(@date-fns/tz@1.5.0)(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)'
       base-ui-virtualizer:
         specifier: https://pkg.pr.new/mui/base-ui/@base-ui/react@8b45e38
         version: '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@8b45e38(@date-fns/tz@1.5.0)(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)'
@@ -314,6 +317,29 @@ packages:
       date-fns:
         optional: true
 
+  '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@7191b19':
+    resolution: {integrity: sha512-95hmILFvFeG9LAID3ErDwxYDJEPoyE6+mSiFgsSv69bBHLlb4YTZLSJRO2RRU8B1+3HQWjdvUJvVlPd5CXmz1Q==, tarball: https://pkg.pr.new/mui/base-ui/@base-ui/react@7191b19}
+    version: 1.9.0
+    peerDependencies:
+      '@date-fns/tz': ^1.2.0
+      '@types/luxon': ^3.0.0
+      '@types/react': ^17 || ^18 || ^19
+      date-fns: ^4.0.0
+      luxon: ^3.0.0
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@date-fns/tz':
+        optional: true
+      '@types/luxon':
+        optional: true
+      '@types/react':
+        optional: true
+      date-fns:
+        optional: true
+      luxon:
+        optional: true
+
   '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@8b45e38':
     resolution: {integrity: sha512-LyElq7GXh+1wlfqovYybyENEpvRxHsOMvFajf5QTiJoQBleOJT5JOZEJSWGjw22wFQHQHaDSrgncKkXWBT0PDg==, tarball: https://pkg.pr.new/mui/base-ui/@base-ui/react@8b45e38}
     version: 1.8.0
@@ -344,6 +370,17 @@ packages:
 
   '@base-ui/utils@0.4.0':
     resolution: {integrity: sha512-bO9fz25kKtPf+aZVyfQrC0PDmJdmVni31W2hCS5/Owb+inwdIL3XU26pCPRPlt4LSxZrBgLwubXQXQlKaFEZzw==}
+    peerDependencies:
+      '@types/react': ^17 || ^18 || ^19
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
+  '@base-ui/utils@https://pkg.pr.new/mui/base-ui/@base-ui/utils@7191b19147be24d2ad567acf92b30fa0babfa730':
+    resolution: {integrity: sha512-SG1PycoaGqA/KqN7CKa1p8NUQorO9FvpqxLQwPQ3NYseFObSM4KRXb0+lqa/zlsZkpdksrZxJqeBJdp0EmNU+Q==, tarball: https://pkg.pr.new/mui/base-ui/@base-ui/utils@7191b19147be24d2ad567acf92b30fa0babfa730}
+    version: 0.5.0
     peerDependencies:
       '@types/react': ^17 || ^18 || ^19
       react: ^17 || ^18 || ^19
@@ -3052,6 +3089,11 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
+  use-sync-external-store@1.7.0:
+    resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
   utf8-byte-length@1.0.5:
     resolution: {integrity: sha512-Xn0w3MtiQ6zoz2vFyUVruaCL53O/DwUvkEeOvj+uulMm0BkUGYWmBYVyElqZaSLhY6ZD0ulfU3aBra2aVT4xfA==}
 
@@ -3348,6 +3390,20 @@ snapshots:
       '@types/react': 19.2.18
       date-fns: 4.4.0
 
+  '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@7191b19(@date-fns/tz@1.5.0)(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@babel/runtime': 7.29.7
+      '@base-ui/utils': https://pkg.pr.new/mui/base-ui/@base-ui/utils@7191b19147be24d2ad567acf92b30fa0babfa730(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@floating-ui/react-dom': 2.1.9(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@floating-ui/utils': 0.2.12
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      use-sync-external-store: 1.7.0(react@19.2.8)
+    optionalDependencies:
+      '@date-fns/tz': 1.5.0
+      '@types/react': 19.2.18
+      date-fns: 4.4.0
+
   '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@8b45e38(@date-fns/tz@1.5.0)(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@babel/runtime': 7.29.7
@@ -3382,6 +3438,17 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
       reselect: 5.3.0
       use-sync-external-store: 1.6.0(react@19.2.8)
+    optionalDependencies:
+      '@types/react': 19.2.18
+
+  '@base-ui/utils@https://pkg.pr.new/mui/base-ui/@base-ui/utils@7191b19147be24d2ad567acf92b30fa0babfa730(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@babel/runtime': 7.29.7
+      '@floating-ui/utils': 0.2.12
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      reselect: 5.3.0
+      use-sync-external-store: 1.7.0(react@19.2.8)
     optionalDependencies:
       '@types/react': 19.2.18
 
@@ -6323,6 +6390,10 @@ snapshots:
       picocolors: 1.1.1
 
   use-sync-external-store@1.6.0(react@19.2.8):
+    dependencies:
+      react: 19.2.8
+
+  use-sync-external-store@1.7.0(react@19.2.8):
     dependencies:
       react: 19.2.8
 

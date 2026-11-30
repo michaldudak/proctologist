@@ -1,5 +1,6 @@
-import { Button, Combobox, DropdownMenu, Input } from "@cloudflare/kumo";
-import { CaretDownIcon, MagnifyingGlassIcon, type Icon } from "@phosphor-icons/react";
+import { Button, DropdownMenu, Input } from "@cloudflare/kumo";
+import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon, type Icon } from "@phosphor-icons/react";
+import { Select } from "base-ui-filterable-select/select";
 import {
 	EFFORT_VALUES,
 	NEXT_ACTION_VALUES,
@@ -193,12 +194,8 @@ interface FacetMenuProps {
 function FacetMenu({ facet, rows, filters, onChange }: FacetMenuProps): React.JSX.Element {
 	const counts = facetCounts(rows, filters, facet);
 	const selected = filters.facets[facet];
+	// Judged facets list their vocabulary in its own order; the open sets go to `SearchableMenu`.
 	const values = [...new Set([...(ALWAYS_SHOWN[facet] ?? []), ...counts.keys(), ...selected])];
-	// Judged facets list their vocabulary in its own order; authors are an open set, so they are
-	// listed alphabetically to be found rather than in the order the rows happen to be in.
-	if (facet === "author") {
-		values.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-	}
 
 	return (
 		<DropdownMenu>
@@ -231,7 +228,7 @@ function FacetMenu({ facet, rows, filters, onChange }: FacetMenuProps): React.JS
 }
 
 interface SearchableMenuProps {
-	facet: Facet;
+	facet: "author" | "label";
 	rows: ItemRow[];
 	filters: Filters;
 	onChange: (filters: Filters) => void;
@@ -244,6 +241,10 @@ interface SearchableMenuProps {
 /**
  * An open-set facet as a searchable menu. Authors and labels grow with the repository, so unlike
  * the judged facets these start with a search field rather than listing a fixed vocabulary.
+ *
+ * Base UI's filterable select rather than Kumo's combobox: it is a select that happens to filter,
+ * so the trigger stays a button like its neighbours', the first match is highlighted as you type,
+ * and Enter picks it.
  */
 function SearchableMenu({
 	facet,
@@ -259,52 +260,62 @@ function SearchableMenu({
 	const values = searchableOptions(counts, selected, pinned);
 
 	return (
-		<Combobox
-			multiple
-			items={values}
-			value={selected}
-			onValueChange={(next) =>
-				onChange({ ...filters, facets: { ...filters.facets, [facet]: next as string[] } })
-			}
-		>
-			<Combobox.Trigger
-				render={<button type="button" className="filter-menu" data-active={selected.length > 0} />}
+		<Select.FilterProvider autoHighlight>
+			<Select.Root
+				multiple
+				value={selected}
+				onValueChange={(next) =>
+					onChange({ ...filters, facets: { ...filters.facets, [facet]: next } })
+				}
 			>
-				{selected.length === 0 ? (
-					facetLabel(facet)
-				) : (
-					<>
-						<span className="filter-menu-name">{facetLabel(facet)}:</span>{" "}
-						{selected.length === 1 ? selected[0] : String(selected.length)}
-					</>
-				)}
-				<CaretDownIcon size={11} weight="bold" aria-hidden />
-			</Combobox.Trigger>
-			<Combobox.Content align="start" className="searchable-menu-content">
-				<div className="facet-menu-search">
-					<Combobox.Input placeholder={placeholder} />
-				</div>
-				<Combobox.List>
-					{(value: string) => {
-						const count = counts.get(value) ?? 0;
-						return (
-							<Combobox.Item
-								key={value}
-								value={value}
-								disabled={count === 0 && !selected.includes(value)}
-							>
-								<Option
-									label={value}
-									suffix={value === pinned ? <span className="menu-you">(you)</span> : null}
-									count={count}
-								/>
-							</Combobox.Item>
-						);
-					}}
-				</Combobox.List>
-				<Combobox.Empty>{empty}</Combobox.Empty>
-			</Combobox.Content>
-		</Combobox>
+				{/* A combobox is not named by its text, as a button is, so the facet is named outright. */}
+				<Select.Trigger
+					className="filter-menu"
+					data-active={selected.length > 0}
+					aria-label={facetLabel(facet)}
+				>
+					<TriggerLabel name={facetLabel(facet)} picked={selected} />
+				</Select.Trigger>
+				<Select.Portal>
+					<Select.Positioner align="start" sideOffset={8} className="searchable-menu-positioner">
+						<Select.Popup
+							className="filter-menu-content searchable-menu-content"
+							aria-label={facetLabel(facet)}
+						>
+							<div className="facet-menu-search">
+								<Select.Input aria-label={placeholder} placeholder={placeholder} />
+							</div>
+							<Select.Empty className="searchable-menu-empty">{empty}</Select.Empty>
+							<Select.List className="searchable-menu-list">
+								{values.map((value) => {
+									const count = counts.get(value) ?? 0;
+									return (
+										// `label` keeps the search to the value: the count and "(you)" are not
+										// what anyone types.
+										<Select.Item
+											key={value}
+											value={value}
+											label={value}
+											disabled={count === 0 && !selected.includes(value)}
+											className="searchable-menu-item"
+										>
+											<Select.ItemIndicator className="searchable-menu-indicator">
+												<CheckIcon size={12} weight="bold" />
+											</Select.ItemIndicator>
+											<Option
+												label={value}
+												suffix={value === pinned ? <span className="menu-you">(you)</span> : null}
+												count={count}
+											/>
+										</Select.Item>
+									);
+								})}
+							</Select.List>
+						</Select.Popup>
+					</Select.Positioner>
+				</Select.Portal>
+			</Select.Root>
+		</Select.FilterProvider>
 	);
 }
 
@@ -350,6 +361,15 @@ function MenuTrigger({ name, picked }: { name: string; picked: string[] }): Reac
 		<DropdownMenu.Trigger
 			render={<button type="button" className="filter-menu" data-active={picked.length > 0} />}
 		>
+			<TriggerLabel name={name} picked={picked} />
+		</DropdownMenu.Trigger>
+	);
+}
+
+/** What a filter trigger says, shared by the dropdown menus and the searchable ones. */
+function TriggerLabel({ name, picked }: { name: string; picked: string[] }): React.JSX.Element {
+	return (
+		<>
 			{picked.length === 0 ? (
 				name
 			) : (
@@ -359,7 +379,7 @@ function MenuTrigger({ name, picked }: { name: string; picked: string[] }): Reac
 				</>
 			)}
 			<CaretDownIcon size={11} weight="bold" aria-hidden />
-		</DropdownMenu.Trigger>
+		</>
 	);
 }
 

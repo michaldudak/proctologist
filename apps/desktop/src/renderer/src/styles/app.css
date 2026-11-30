@@ -353,37 +353,71 @@ body.resizing {
 }
 
 /*
- * The combobox popup writes an inline `transition: none`, so the entrance the other menus get
- * from transitions comes from an animation here, which that inline style cannot switch off.
- * Kumo's own popup classes already give it the chrome, the height cap and the column layout.
+ * The searchable menus are Base UI selects with no Kumo part to dress them, so they take the chrome
+ * Kumo gives its dropdown menus from Kumo's tokens: the same surface, ring, shadow and radius. The
+ * entrance comes from `.filter-menu-content`, like every other filter menu.
  */
+.searchable-menu-positioner {
+	z-index: 50;
+}
+
 .searchable-menu-content {
-	transform-origin: var(--transform-origin);
-	animation: searchable-menu-in 150ms;
-}
-
-.searchable-menu-content[data-instant] {
-	animation: none;
-}
-
-@keyframes searchable-menu-in {
-	from {
-		scale: 0.9;
-		opacity: 0;
-	}
-}
-
-/* The items take the filter bar's size, the way the other filter menus do. */
-.searchable-menu-content [role="option"] {
+	display: flex;
+	flex-direction: column;
+	min-width: 9rem;
+	max-height: min(24rem, var(--available-height));
+	padding: 0.375rem;
+	border-radius: 0.5rem;
+	background: var(--color-kumo-control);
+	color: var(--text-color-kumo-default);
+	box-shadow:
+		0 0 0 1px var(--color-kumo-line),
+		0 10px 15px -3px rgb(0 0 0 / 0.1),
+		0 4px 6px -4px rgb(0 0 0 / 0.1);
+	outline: none;
 	font-size: 0.75rem;
 }
 
 /* The search stays put above the list, which scrolls beneath it. */
-.searchable-menu-content [role="listbox"] {
+.searchable-menu-list {
 	overflow-y: auto;
+	outline: none;
+}
+
+/* Kumo's checkbox items, rebuilt: the tick sits in the gutter, so a pick moves nothing. */
+.searchable-menu-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0.375rem 0.5rem 0.375rem 2rem;
+	border-radius: 0.25rem;
+	cursor: default;
+	user-select: none;
+	outline: none;
+}
+
+.searchable-menu-item[data-highlighted] {
+	background: var(--color-kumo-tint);
+}
+
+.searchable-menu-item[data-disabled] {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.searchable-menu-indicator {
+	position: absolute;
+	left: 0.5rem;
+	display: flex;
+}
+
+.searchable-menu-empty:not(:empty) {
+	padding: 0.375rem 0.5rem;
+	color: var(--text-color-kumo-subtle);
 }
 
 .facet-menu-search {
+	margin: -0.375rem -0.375rem 0.375rem;
 	border-bottom: 1px solid var(--color-kumo-hairline);
 }
 

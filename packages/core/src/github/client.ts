@@ -206,9 +206,15 @@ export function createGitHubClient(options: GitHubClientOptions = {}): GitHubCli
 	}
 
 	const viewer = (): Promise<Viewer> => {
-		viewerPromise ??= runGhJson<{ login: string }>(["api", "user"], gh).then((user) => ({
-			login: user.login,
-		}));
+		// The login is asked for once, but a failure is not kept: one lookup made offline, or into a
+		// rate limit, would otherwise fail every list for as long as the app runs.
+		viewerPromise ??= runGhJson<{ login: string }>(["api", "user"], gh).then(
+			(user) => ({ login: user.login }),
+			(cause: unknown) => {
+				viewerPromise = undefined;
+				throw cause;
+			},
+		);
 		return viewerPromise;
 	};
 

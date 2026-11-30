@@ -154,7 +154,7 @@ const ROWS: ItemRow[] = [
 	}),
 	row({
 		number: 4820,
-		title: "[experiments] Shared benchmark harness",
+		title: ":test_tube: [experiments] ~~Local~~ Shared benchmark harness",
 		verdict: verdict({
 			nextAction: "close",
 			effort: "XS",

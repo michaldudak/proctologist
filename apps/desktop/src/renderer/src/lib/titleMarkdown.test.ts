@@ -84,6 +84,43 @@ describe("parseTitle", () => {
 		}
 	});
 
+	it("strikes through text between double tildes only", () => {
+		expect(parseTitle("~~WIP~~ Add **`multiple`** prop")).toEqual([
+			{ kind: "del", children: ["WIP"] },
+			" Add ",
+			{ kind: "strong", children: [{ kind: "code", text: "multiple" }] },
+			" prop",
+		]);
+		for (const title of [
+			"Takes ~5 minutes, or ~10~ at worst",
+			"Unclosed ~~strike",
+			"~~~fence~~~",
+		]) {
+			expect(parseTitle(title)).toEqual([title]);
+		}
+	});
+
+	it("turns GitHub's emoji shortcodes into the emoji", () => {
+		expect(parseTitle(":bug: Fix crash :+1:")).toEqual(["🐛 Fix crash 👍"]);
+		expect(parseTitle(":bug::rocket:Ship")).toEqual(["🐛🚀Ship"]);
+		expect(parseTitle("*:white_check_mark: done*")).toEqual([
+			{ kind: "em", children: ["✅ done"] },
+		]);
+	});
+
+	it("leaves unknown shortcodes, times and code alone", () => {
+		for (const title of [
+			"Hello :octocat: and :not_an_emoji:",
+			"Runs at 10:30:45",
+			"a::b::c",
+			"std::x::y",
+			":constructor:",
+		]) {
+			expect(parseTitle(title)).toEqual([title]);
+		}
+		expect(parseTitle("`:bug:`")).toEqual([{ kind: "code", text: ":bug:" }]);
+	});
+
 	it("honours backslash escapes", () => {
 		expect(parseTitle(String.raw`Literal \*stars\* and \`ticks\``)).toEqual([
 			"Literal *stars* and `ticks`",

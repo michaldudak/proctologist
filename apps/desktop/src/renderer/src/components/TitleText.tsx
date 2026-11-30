@@ -3,7 +3,8 @@ import { parseTitle, type TitleNode } from "../lib/titleMarkdown.js";
 
 /**
  * An issue's or pull request's title, with the inline Markdown its author typed shown as GitHub
- * shows it: code, bold and italics. It renders no element of its own, so it sits in any heading or cell.
+ * shows it: code, bold, italics and strikethrough. It renders no element of its own, so it sits in
+ * any heading or cell.
  */
 export function TitleText({ title }: { title: string }): React.JSX.Element {
 	const nodes = React.useMemo(() => parseTitle(title), [title]);
@@ -28,6 +29,9 @@ function renderNodes(nodes: readonly TitleNode[]): React.ReactNode[] {
 			}
 			case "em": {
 				return <em key={index}>{renderNodes(node.children)}</em>;
+			}
+			case "del": {
+				return <del key={index}>{renderNodes(node.children)}</del>;
 			}
 		}
 	});

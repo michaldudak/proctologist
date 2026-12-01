@@ -3,12 +3,20 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { isIssue } from "@proctologist/core/browser";
 import { Virtualizer } from "base-ui-virtualizer/virtualizer";
 import type { ItemRow } from "../../../shared/ipc.js";
-import { visibleColumns, type Column, type ColumnKey, type ColumnKinds } from "../lib/columns.js";
+import {
+	CHECK_COLUMN_WIDTH,
+	fittings,
+	visibleColumns,
+	type Column,
+	type ColumnKey,
+	type ColumnKinds,
+} from "../lib/columns.js";
 import { shortDuration, votesLabel } from "../lib/format.js";
-import { parseTitle, plainTitle } from "../lib/titleMarkdown.js";
+import { useFits } from "../state/useFits.js";
 import { useNow } from "../state/useNow.js";
 import { usePaintChecked } from "../state/usePaintChecked.js";
 import { itemKey, type ItemListStore } from "../state/ItemListStore.js";
+import { ClippedText } from "./ClippedText.js";
 import { EffortBadge } from "./EffortBadge.js";
 import { AuthorMark } from "./AuthorMark.js";
 import { Markers } from "./Markers.js";
@@ -80,10 +88,20 @@ export function ItemTable({
 	const checkedVisible = store.useState("checkedVisible");
 	const allChecked = keys.length > 0 && checkedVisible.length === keys.length;
 	const someChecked = checkedVisible.length > 0;
-	const columns = useMemo(
+	const wanted = useMemo(
 		() => visibleColumns(chosen, { compact, kind, allRepositories }),
 		[chosen, compact, kind, allRepositories],
 	);
+	/*
+	 * Beside the open panel the title is what gets squeezed, being the only column that flexes, so
+	 * the other columns give way to it: the counts and the ages first, the triage columns once the
+	 * table is really narrow. They come back as soon as the table is wide enough to leave the title
+	 * its room anyway: a wide window, or a panel dragged narrow.
+	 */
+	const [full, lean, bare] = useMemo(() => fittings(wanted), [wanted]);
+	const fitsFull = useFits(scroller, full.room);
+	const fitsLean = useFits(scroller, lean.room);
+	const columns = !compact || fitsFull ? wanted : fitsLean ? lean.columns : bare.columns;
 
 	/*
 	 * Sorting or filtering makes a different list, and the scroll offset means nothing in it: a
@@ -153,7 +171,7 @@ export function ItemTable({
 		<div className="table-scroll" ref={scroller} onKeyDown={onKeyDown} tabIndex={-1}>
 			<table className="table">
 				<colgroup>
-					<col style={{ width: "2.25rem" }} />
+					<col style={{ width: CHECK_COLUMN_WIDTH }} />
 					{columns.map((column) => (
 						<col key={column.key} style={{ width: column.width }} />
 					))}
@@ -388,11 +406,11 @@ function Cell({ column, row, onOpen }: CellProps): React.JSX.Element {
 		case "title": {
 			return (
 				<td>
-					<span className="cell-title" title={plainTitle(parseTitle(row.item.title))}>
+					<span className="cell-title">
 						<Markers row={row} />
-						<span className="cell-title-text">
+						<ClippedText className="cell-title-text" full={<TitleText title={row.item.title} />}>
 							<TitleText title={row.item.title} />
-						</span>
+						</ClippedText>
 					</span>
 				</td>
 			);
